@@ -169,6 +169,24 @@ select.no{color:#737b85;font-weight:400}
 .info b{color:var(--navy)}
 .sheet .link+.link{margin-top:8px}
 .steps{padding-left:22px;font-size:15.5px;line-height:1.7;margin-bottom:14px}
+.addd .link.link{margin-top:0}
+@media (max-width:384px){.n em{font-size:9px;letter-spacing:-.1em;margin-left:1px}.day{padding-left:3px}.quick{gap:6px;padding-left:12px;padding-right:10px}.quick button{width:52px;font-size:13.5px}.quick>button#set{gap:5px}.gm select,.gm input{font-size:14.5px}.gm{column-gap:10px;padding:0 10px}.op{padding:0 3px}.st{width:22px}.weeks{gap:4px}.weeks button{font-size:12.5px}}
+@media (min-width:700px) and (min-height:600px){
+#app{max-width:1000px}.sheet{max-width:560px;border-radius:18px;margin-bottom:24px;max-height:80%}.shade{align-items:center}
+.tabs{gap:10px;padding:6px 22px 0}.tabs button{height:46px;font-size:16px}.tabs svg{width:19px;height:19px}
+.head{height:82px;padding:12px 20px 6px 28px}.eye{font-size:13px;height:17px;line-height:17px}.head h1{font-size:40px;line-height:46px;height:46px}.head h1 span{font-size:18px}.lg{font-size:13.5px}.pg{font-size:15px}.nav{width:48px;height:48px}.nav::before{width:34px;height:34px}
+.in{padding:4px 20px 8px;gap:12px}#L,#H{padding:4px 20px 12px}
+.dow div{font-size:14.5px;line-height:32px}.day{padding:4px 4px 0 8px}.n{font-size:18px;line-height:24px}.n em{font-size:12.5px;letter-spacing:-.02em;margin-left:5px}.t{font-size:14px;line-height:20px}.day::before{inset:31px 2px 2px 4px;background-size:14px 14px}
+.dm,.dg{width:9px;height:9px}.ds{height:9px}.day .ds{right:7px;bottom:6px;height:9px}
+.weeks span{font-size:15px}.weeks button{max-width:150px;height:44px;font-size:15.5px}.mh h2{font-size:17px}.memo{padding:9px 16px 10px}textarea{font-size:17px}
+.jump{padding:0 18px;font-size:15.5px}.jump button{height:38px}.jump i{width:38px;height:30px}
+.wrow{grid-template-columns:72px minmax(0,1fr) 48px}.wd small{font-size:13.5px}.wd b{font-size:23px}.wi .tx{font-size:17px;line-height:22px}.wi .ck{width:34px;height:28px}.wi .ck::before{width:19px;height:19px}.wh{font-size:13px;line-height:17px}.wa{padding-left:14px}
+.gm{column-gap:30px;padding:0 20px}.gm .fld{min-height:48px;font-size:14px}.gm input,.gm select{font-size:17px}.op{font-size:16px;padding:0 10px}.st{width:32px}.st svg{width:25px;height:25px}
+.quick{gap:12px;padding:10px 22px 16px 28px}.quick button{width:92px;height:42px;font-size:15.5px}#set #qD{font-size:16px}.nr b{font-size:17px}}
+@media (min-width:900px) and (min-height:600px) and (orientation:landscape){
+#app{max-width:1180px}#M .in,#W .in:has(.memo){display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-rows:auto minmax(0,1fr);min-height:100%}
+#M .cal{grid-row:1/3}#M .weeks{flex-wrap:wrap;align-content:start}#M .weeks span{width:100%}#M .weeks button{flex:0 0 calc(50% - 3px);max-width:none}
+#W .wk:not(.none){grid-row:1/3}#W .memo{grid-row:1/3}#W .mh{flex-wrap:wrap}#W .mh h2{width:100%}#W .lk{margin-left:0;padding-left:0}#W .rm{margin-left:auto}}
 </style></head><body><div id="app">
 <nav class="tabs"><button data-tab="M">월간</button><button data-tab="W">위클리</button><button data-tab="G"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="currentColor"/><path d="M5.6 2.2c2.6 4.6 2.6 11 0 15.6M14.4 2.2c-2.6 4.6-2.6 11 0 15.6" fill="none" stroke="var(--paper)" stroke-width="1.5"/></svg>야구</button><button data-tab="N">메모</button></nav>
 <div class="head"><div><div class="eye" id="en"></div><h1 id="title"></h1></div><div class="pg"><span id="pg"></span><button class="nav" id="prev" data-c="‹" aria-label="이전 장"></button><button class="nav" id="next" data-c="›" aria-label="다음 장" style="margin-left:-6px"></button></div></div>
@@ -191,23 +209,26 @@ const SH={"기독탄신일":"성탄절","부처님오신날":"부처님","설날
 const $=id=>document.getElementById(id),D=864e5,BASE=Date.UTC(2026,10,30);
 const iso=t=>new Date(t).toISOString().slice(0,10),ts=s=>Date.parse(s+"T00:00:00Z"),p2=n=>String(n).padStart(2,"0");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const KEY="navydot-diary-v1",VER="1.0";
+const KEY="navydot-diary-v1",VER="1.1";
+const hash=q=>{let a=5381,c=52711;for(let i=0;i<q.length;i++){const k=q.charCodeAt(i);a=(a*33^k)>>>0;c=(c*31^k)>>>0}return a.toString(36)+"-"+c.toString(36)};
+const uid=()=>Date.now().toString(36)+"-"+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,"0")).join("");
 const blank=()=>({items:{},weeks:{},memo:{},wm:{},notes:[],games:[]});
 // 저장 파일이나 백업 파일을 안전한 모양으로 정리
 function clean(o){
-  const s=v=>typeof v=="string"?v:"",dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:"",ob=v=>v&&typeof v=="object"&&!Array.isArray(v)?v:{},ar=v=>Array.isArray(v)?v.filter(x=>x&&typeof x=="object"):[],R=blank();o=ob(o);
-  for(const [k,v] of Object.entries(ob(o.items)))if(dt(k)){const a=ar(v).map(x=>({t:s(x.t),c:x.c?1:0}));if(a.length)R.items[k]=a}
+  const s=v=>typeof v=="string"?v:"",dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)?v:"",ob=v=>v&&typeof v=="object"&&!Array.isArray(v)?v:{},ar=v=>Array.isArray(v)?v.filter(x=>x&&typeof x=="object"):[],R=blank(),id=(v,...q)=>/^[A-Za-z0-9-]{4,40}$/.test(v)?v:"L"+hash(JSON.stringify(q)),od=(v,i)=>typeof v=="number"&&v>=0?v:i,by=(a,b)=>a.o-b.o||(a.id<b.id?-1:a.id>b.id?1:0);o=ob(o);
+  for(const [k,v] of Object.entries(ob(o.items)))if(dt(k)){const a=ar(v).map((x,i)=>({id:id(x.id,k,i,s(x.t)),t:s(x.t),c:x.c?1:0,o:od(x.o,i)})).sort(by);if(a.length)R.items[k]=a}
   for(const k of Object.keys(ob(o.weeks)))if(+k>=1&&+k<=57&&o.weeks[k])R.weeks[+k]=1;
   for(const [k,v] of Object.entries(ob(o.memo)))if(+k>=0&&+k<=12)R.memo[+k]={h:s(ob(v).h),t:s(ob(v).t)};
   for(const [k,v] of Object.entries(ob(o.wm)))if(+k>=1&&+k<=57)R.wm[+k]=s(v);
-  R.notes=ar(o.notes).map(x=>({d:dt(x.d),t:s(x.t),b:s(x.b),u:+x.u||0}));
-  R.games=ar(o.games).map(x=>({d:dt(x.d),place:s(x.place),me:s(x.me),op:s(x.op),cplace:x.cplace?1:0,cme:x.cme?1:0,cop:x.cop?1:0,seat:s(x.seat),view:["직관","집관"].includes(x.view)?x.view:"",res:["승","패","무"].includes(x.res)?x.res:"",sp:s(x.sp),mvp:s(x.mvp),food:s(x.food),star:Math.max(0,Math.min(5,+x.star||0)),b:s(x.b),u:+x.u||0}));
+  R.notes=ar(o.notes).map((x,i)=>({id:id(x.id,"n",i,x.d,x.t,x.b),o:od(x.o,i),d:dt(x.d),t:s(x.t),b:s(x.b),u:+x.u||0})).sort(by);
+  R.games=ar(o.games).map((x,i)=>({id:id(x.id,"g",x.u,x.d,x.place,x.me,x.op),d:dt(x.d),place:s(x.place),me:s(x.me),op:s(x.op),cplace:x.cplace?1:0,cme:x.cme?1:0,cop:x.cop?1:0,seat:s(x.seat),view:["직관","집관"].includes(x.view)?x.view:"",res:["승","패","무"].includes(x.res)?x.res:"",sp:s(x.sp),mvp:s(x.mvp),food:s(x.food),star:Math.max(0,Math.min(5,+x.star||0)),b:s(x.b),u:+x.u||0}));
   return R}
 let S=blank(),raw=null;
 try{raw=localStorage.getItem(KEY);if(raw)S=clean(JSON.parse(raw))}catch(e){try{if(raw)localStorage.setItem(KEY+"-broken",raw)}catch(_){}}
 let warned=0;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!warned){warned=1;setTimeout(()=>toast("이 화면에서는 기록이 저장되지 않아요. 홈 화면 아이콘으로 열어 주세요"),50)}}};
-addEventListener("storage",e=>{if(e.key!=KEY||!e.newValue)return;try{S=clean(JSON.parse(e.newValue))}catch(_){return}if(!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){close();show(mode,Math.min(pos[mode],cnt(mode)-1))}});
+let lastRaw=raw;
+const save=()=>{stamp();syncSoon();try{localStorage.setItem(KEY,lastRaw=JSON.stringify(S))}catch(e){if(!warned){warned=1;setTimeout(()=>toast("이 화면에서는 기록이 저장되지 않아요. 홈 화면 아이콘으로 열어 주세요"),50)}}};
+addEventListener("storage",e=>{if(e.key!=KEY||!e.newValue)return;if(busyEditing())return;reload();show(mode,Math.min(pos[mode],cnt(mode)-1))});
 const getToday=()=>{const n=new Date();return iso(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))};let today=getToday();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),idx=s=>(+s.slice(0,4)-2026)*12+ +s.slice(5,7)-12,ym=i=>({y:2026+Math.floor((11+i)/12),mo:(11+i)%12});
 const wno=t=>Math.floor((t-BASE)/(7*D))+1,thu=n=>new Date(BASE+(n-1)*7*D+3*D),nth=n=>Math.ceil(thu(n).getUTCDate()/7),wk=n=>n<=5?48+n:n-5,wn=n=>wk(n)+"주차",wm=n=>clamp(idx(iso(+thu(n))),0,12);
@@ -222,8 +243,9 @@ let tt;function toast(s){$("toast").textContent=s;$("toast").hidden=false;clearT
 for(const k of ["M","W"])$(k).innerHTML=Array.from({length:cnt(k)},()=>'<div class="pane"></div>').join("");
 const pane=(k,i)=>$(k).children[i];
 const grow=e=>{e.style.height="48px";if(e.scrollHeight>e.clientHeight)e.style.height=e.scrollHeight+"px"};
+const big=()=>matchMedia("(min-width:700px) and (min-height:600px)").matches,BH=()=>big()?29:21,BL=()=>big()?20:14;
 function month(i,H=60){
-  const L=clamp(Math.floor((H-21)/14),1,5),Ld=clamp(Math.floor((H-30)/14),1,5);
+  const L=clamp(Math.floor((H-BH())/BL()),1,8),Ld=clamp(Math.floor((H-BH()-9)/BL()),1,8);
   const {y,mo}=ym(i),first=Date.UTC(y,mo,1),last=Date.UTC(y,mo+1,0),q=S.memo[i]||{},P=pane("M",i);
   let h='<div class="in"><section class="card cal"><div class="dow">'+[..."월화수목금토일"].map((k,i)=>`<div class="${i==6?"sun":i==5?"sat":""}">${k}</div>`).join("")+'</div><div class="rows">';
   for(let t=first-(new Date(first).getUTCDay()+6)%7*D,j=0;t<=last||j%7;t+=D,j++){
@@ -355,6 +377,9 @@ document.addEventListener("click",e=>{
   if(e.target==$("shade"))return close();
   const b=e.target.closest("button,.wa");if(!b)return;const a=b.dataset;
   if(a.set)settings();
+  else if(a.sync)sync();
+  else if(a.tok)tokenForm();
+  else if(a.off)disconnect();
   else if(a.out)exportFile();
   else if(a["in"])$("file").click();
   else if(a.ok)restore();
@@ -363,12 +388,12 @@ document.addEventListener("click",e=>{
   else if(a.tab)a.tab=="N"?show("L",0):a.tab=="G"?show("H",0):a.tab=="M"?show("M",mode=="W"?wm(curW):mode=="M"?tM():pos.M):tabW();
   else if(a.list)show("L",0);
   else if(a.n){close();show("N",+a.n)}
-  else if(a.add){const D0=a.add=="1"?today:a.add;close();S.notes.push({d:D0,t:"",b:"",u:Date.now()});save();show("N",S.notes.length-1);const f=$("nt"+(S.notes.length-1));if(f)f.focus()}
+  else if(a.add){const D0=a.add=="1"?today:a.add;close();S.notes.push({id:uid(),o:Date.now(),d:D0,t:"",b:"",u:Date.now()});save();show("N",S.notes.length-1);const f=$("nt"+(S.notes.length-1));if(f)f.focus()}
   else if(a.nd)del("notes",+a.nd,"L","N","메모를 삭제했어요");
   else if(a.gdel)del("games",+a.gdel,"H","G","경기 기록을 삭제했어요");
   else if(a.glist)show("H",0);
   else if(a.g){close();show("G",+a.g)}
-  else if(a.gadd){const x={d:a.gadd=="1"?today:a.gadd,place:"잠실주경기장",me:HOME,op:"",star:0,b:"",u:Date.now()};close();S.games.push(x);sortG();save();show("G",S.games.indexOf(x))}
+  else if(a.gadd){const x={id:uid(),d:a.gadd=="1"?today:a.gadd,place:"잠실주경기장",me:HOME,op:"",star:0,b:"",u:Date.now()};close();S.games.push(x);sortG();save();show("G",S.games.indexOf(x))}
   else if(a.tl){const x=S.games[a.gi];x["c"+a.tl]=0;x[a.tl]="";save();game(+a.gi)}
   else if(a.v){const x=S.games[a.gi],v=a.gk=="star"?+a.v:a.v;x[a.gk]=x[a.gk]==v?(a.gk=="star"?0:""):v;save();for(const q of b.parentNode.querySelectorAll("button")){const on=a.gk=="star"?x.star>=+q.dataset.v:x[a.gk]==q.dataset.v;q.classList.toggle("on",on);q.setAttribute("aria-pressed",on)}}
   else if(a.t=="N"){const i=lastNote();i<0?show("L",0):show("N",i)}
@@ -384,26 +409,126 @@ document.addEventListener("click",e=>{
 });
 function del(k,i,l,p,msg){const x=S[k].splice(i,1)[0];save();show(l,0);toast(msg);$("toast").insertAdjacentHTML("beforeend","<button>되돌리기</button>");clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,6000);$("toast").lastChild.onclick=()=>{S[k].splice(i,0,x);save();$("toast").hidden=true;show(p,S[k].indexOf(x))}}
 const meta=k=>{try{return localStorage.getItem(KEY+k)||""}catch(e){return ""}},setMeta=(k,v)=>{try{localStorage.setItem(KEY+k,v)}catch(e){}};
+
+// ===== 기기 동기화 (비공개 깃허브 저장소) =====
+// 기록을 한 건씩 나눠 비교: 한쪽만 바뀐 건 그대로 반영, 같은 기록을 양쪽에서 고쳤을 때만 나중 것을 남김
+const flatten=o=>{const s=clean(o),f={};
+  for(const [d,a] of Object.entries(s.items))for(const x of a)f["i:"+x.id]=JSON.stringify({d,...x});
+  for(const k of Object.keys(s.weeks))f["w:"+k]="1";
+  for(const [k,v] of Object.entries(s.memo)){if(v.h)f["h:"+k]=JSON.stringify(v.h);if(v.t)f["t:"+k]=JSON.stringify(v.t)}
+  for(const [k,v] of Object.entries(s.wm))if(v)f["k:"+k]=JSON.stringify(v);
+  for(const x of s.notes)f["n:"+x.id]=JSON.stringify(x);
+  for(const x of s.games)f["g:"+x.id]=JSON.stringify(x);
+  return f};
+const build=f=>{const o=blank();for(const [q,j] of Object.entries(f)){const t=q[0],k=q.slice(2),v=JSON.parse(j);
+  if(t=="i")(o.items[v.d]=o.items[v.d]||[]).push(v);else if(t=="w")o.weeks[k]=1;else if(t=="h")(o.memo[k]=o.memo[k]||{}).h=v;else if(t=="t")(o.memo[k]=o.memo[k]||{}).t=v;else if(t=="k")o.wm[k]=v;else if(t=="n")o.notes.push(v);else if(t=="g")o.games.push(v)}
+  return clean(o)};
+function merge(l,r,b,lm,rm){const out={},m={};
+  for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const L=l[k],R=r[k],B=b[k];let v;
+    if(L===R)v=L;else if(L===B)v=R;else if(R===B)v=L;else if(L===undefined)v=R;else if(R===undefined)v=L;else v=(lm[k]||0)>=(rm[k]||0)?L:R;
+    if(v!==undefined){out[k]=v;m[k]=Math.max(v===L?lm[k]||0:0,v===R?rm[k]||0:0)}}
+  return [out,m]}
+const same=(a,b)=>{const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(q=>a[q]===b[q])};
+const readJ=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))||{}}catch(e){return {}}};
+let lastFlat=flatten(S),mt=readJ("-mt");
+function stamp(){const f=flatten(S),n=Date.now();let c=0;for(const k of Object.keys(f))if(f[k]!==lastFlat[k]){mt[k]=n;c=1}for(const k of Object.keys(lastFlat))if(!(k in f)){delete mt[k];c=1}lastFlat=f;if(c)setMeta("-mt",JSON.stringify(mt))}
+function reload(){try{raw=localStorage.getItem(KEY);if(raw){S=clean(JSON.parse(raw));lastRaw=raw;lastFlat=flatten(S);mt=readJ("-mt")}}catch(e){}}
+const OWNER=location.hostname.endsWith(".github.io")?location.hostname.split(".")[0]:"beolbori-bit",REPO="navydot-data",FILE="navydot.json",API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+const busyEditing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||(!$("shade").hidden&&!$("sheet").querySelector("[data-panel]"));
+let syncing=false,again=false,checked=false,sTimer=0,sErr="",sExp="";
+class Stop extends Error{}
+async function gh(path,opt={},token=meta("-token")){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{const q=await fetch(API+path,{cache:"no-store",...opt,signal:c.signal,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,...opt.headers}});
+    sExp=q.headers.get("github-authentication-token-expiration")||sExp;
+    if(q.status==401)throw new Stop("열쇠가 만료됐거나 잘못됐어요. 새 열쇠를 넣어 주세요");
+    if(q.status==403||q.status==429)throw new Stop(q.headers.get("x-ratelimit-remaining")=="0"||q.status==429?"깃허브 사용량이 많아 잠시 뒤에 다시 맞출게요":"열쇠에 쓰기 권한이 없어요. Contents를 Read and write로 바꿔 주세요");
+    return q}finally{clearTimeout(t)}}
+async function checkRepo(token){
+  const q=await gh("",{},token);
+  if(q.status==404)throw new Stop(REPO+" 저장소를 찾지 못했어요. 이름과 열쇠의 저장소 선택을 확인해 주세요");
+  if(!q.ok)throw new Error("repo "+q.status);
+  if((await q.json()).private!==true)throw new Stop(REPO+" 저장소가 공개 상태라 기록을 올리지 않았어요. 비공개(Private)로 바꿔 주세요")}
+const enc=s=>{const u=new TextEncoder().encode(s);let o="";for(let i=0;i<u.length;i+=8192)o+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(o)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function pull(){
+  const q=await gh("/contents/"+FILE);
+  if(q.status==404)return null;
+  if(!q.ok)throw new Error("get "+q.status);
+  const j=await q.json();let txt;
+  if(j.content)txt=dec(j.content);else{const w=await gh("/git/blobs/"+j.sha,{headers:{Accept:"application/vnd.github.raw+json"}});if(!w.ok)throw new Error("blob "+w.status);txt=await w.text()}
+  let o;try{o=JSON.parse(txt)}catch(e){throw new Stop("깃허브의 기록 파일을 읽지 못했어요. 이 기기의 기록은 그대로예요")}
+  if(o.app!="navydot"||!o.data)throw new Stop("깃허브의 기록 파일이 다이어리 형식이 아니에요. 이 기기의 기록은 그대로예요");
+  if(o.ver>2)throw new Stop("다른 기기의 앱이 더 새 버전이에요. 이 앱도 업데이트해 주세요");
+  return {sha:j.sha,flat:flatten(o.data),mt:o.mt||{}}}
+async function push(flat,m,sha){
+  const body={message:"기록 저장 "+new Date().toLocaleString("ko-KR"),content:enc(JSON.stringify({app:"navydot",ver:2,date:getToday(),data:build(flat),mt:m},null,1))};if(sha)body.sha=sha;
+  const q=await gh("/contents/"+FILE,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(q.status==409||q.status==422)return false;
+  if(q.status==404)throw new Stop("열쇠에 쓰기 권한이 없어요. Contents를 Read and write로 바꿔 주세요");
+  if(!q.ok)throw new Error("put "+q.status);return true}
+function adopt(flat,m){
+  const n=(S.notes[pos.N]||{}).id,g=(S.games[pos.G]||{}).id,w=WL()[pos.W],k=mode;
+  S=build(flat);sortG();lastFlat=flatten(S);mt=m;setMeta("-mt",JSON.stringify(mt));try{localStorage.setItem(KEY,lastRaw=JSON.stringify(S))}catch(e){}
+  if(k=="N"&&n){const i=S.notes.findIndex(x=>x.id==n);i<0?show("L",0):show("N",i)}
+  else if(k=="G"&&g){const i=S.games.findIndex(x=>x.id==g);i<0?show("H",0):show("G",i)}
+  else if(k=="W"&&w){const i=WL().indexOf(w);i<0?show("M",wm(w)):show("W",i)}
+  else show(k,Math.min(pos[k],cnt(k)-1))}
+async function sync(){
+  if(!meta("-token"))return;if(syncing){again=true;return}
+  if(navigator.onLine===false)return;
+  syncing=true;again=false;clearTimeout(sTimer);panel();
+  try{
+    if(!checked){await checkRepo(meta("-token"));checked=true}
+    let ok=false;
+    for(let n=0;n<4&&!ok;n++){
+      const R=await pull();
+      // 다른 창에서 저장한 내용이 있으면 먼저 읽어 옴
+      if(localStorage.getItem(KEY)!==lastRaw&&localStorage.getItem(KEY)){if(busyEditing()){again=true;break}reload()}
+      const L=flatten(S),B=R?readJ("-base"):{},rf=R?R.flat:{},[M,mm]=merge(L,rf,B,mt,R?R.mt:{});
+      if(!same(M,L)){if(busyEditing()){again=true;break}adopt(M,mm);if(Object.keys(L).length)toast("다른 기기의 기록을 가져왔어요")}
+      if(R&&same(M,rf))ok=true;else ok=await push(M,mm,R&&R.sha);
+      if(ok){setMeta("-base",JSON.stringify(M));setMeta("-synced",String(Date.now()));sErr="";if(!same(flatten(S),M))again=true}}
+    if(!ok&&!again)again=true
+  }catch(e){if(e instanceof Stop){sErr=e.message;checked=false}else sErr=navigator.onLine===false?"":"지금은 연결이 안 돼요. 잠시 뒤에 다시 맞출게요"}
+  syncing=false;quick();panel();
+  if(again&&!sErr)syncSoon(5000)}
+function syncSoon(ms=6000){if(!meta("-token"))return;clearTimeout(sTimer);sTimer=setTimeout(sync,ms)}
+function panel(){if(!$("shade").hidden&&$("sheet").querySelector("[data-panel=set]"))settings()}
+const ago=()=>{const t=+meta("-synced");if(!t)return "아직 안 맞췄어요";const n=Math.floor((Date.now()-t)/60000);return n<1?"방금 맞췄어요":n<60?n+"분 전에 맞췄어요":new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})+"에 맞췄어요"};
+function tokenForm(){sel=null;
+  $("sheet").innerHTML=head("기기 동기화 켜기")+`<p class="info">비공개 저장소 <b>${REPO}</b>에 기록을 저장해요. 깃허브에서 만든 열쇠(토큰)를 붙여넣어 주세요. 열쇠는 이 기기에만 저장되고 백업 파일에는 들어가지 않아요.</p><form id="tk"><input id="tok" type="password" placeholder="github_pat_…" aria-label="깃허브 열쇠" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">연결</button></form><p class="info" id="tkm" role="status" style="color:var(--red);margin:0"></p>`;$("shade").hidden=false}
+async function connect(){
+  const v=$("tok").value.trim(),m=$("tkm");if(!v)return;$("tok").blur();m.style.color="var(--mute)";m.textContent="확인하고 있어요…";
+  try{await checkRepo(v);setMeta("-token",v);setMeta("-base","{}");checked=true;sErr="";settings();sync()}
+  catch(e){m.style.color="var(--red)";m.textContent=e instanceof Stop?e.message:"연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요"}}
+function disconnect(){for(const k of ["-token","-base","-synced"])try{localStorage.removeItem(KEY+k)}catch(e){}clearTimeout(sTimer);checked=false;sErr="";settings();toast("이 기기의 동기화를 껐어요. 기록은 그대로 있어요")}
+addEventListener("online",()=>syncSoon(500));
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(!same(flatten(S),readJ("-base")))sync()}else syncSoon(300)});
+document.addEventListener("focusout",()=>{if(again)syncSoon(1500)});
+setInterval(()=>{if(!document.hidden)sync()},60000);
 const amount=o=>`할 일 ${Object.values(o.items).reduce((a,x)=>a+x.length,0)}개 · 위클리 ${Object.keys(o.weeks).length}장 · 야구 ${o.games.length}경기 · 메모 ${o.notes.length}장`;
 const hasData=()=>S.notes.length+S.games.length+Object.keys(S.items).length>0;
-const due=()=>{if(!hasData())return false;const l=meta("-backup")||meta("-first");if(!l){setMeta("-first",today);return false}return ts(today)-ts(l)>=30*D};
+const due=()=>{if(sErr)return true;if(meta("-token"))return false;if(!hasData())return false;const l=meta("-backup")||meta("-first");if(!l){setMeta("-first",today);return false}return ts(today)-ts(l)>=30*D};
 const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let ready=false,incoming=null;
 const head=t=>`<div class="sh"><h2>${t}</h2><button class="x" data-x="1" aria-label="닫기">×</button></div>`;
 function settings(){
-  sel=null;const l=meta("-backup");
-  $("sheet").innerHTML=head("백업과 설정")+`<p class="info">${amount(S)}<br>마지막 백업: <b>${l?md(ts(l)):"아직 없어요"}</b><br>오프라인: <b>${ready?"준비됐어요":"인터넷에 연결된 상태로 한 번 더 열어 주세요"}</b></p><button class="link" data-out="1"><span>백업 파일 내보내기</span><span>›</span></button><button class="link add" data-in="1"><span>백업 파일 불러오기</span><span>›</span></button><input type="file" id="file" accept=".json,application/json" hidden><p class="info" style="margin:14px 0 0">기록은 이 기기 안에만 저장돼요. 버전 ${VER}</p>`;
-  $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!="navydot")throw 0;incoming=clean(o.data);$("sheet").innerHTML=head("이 백업을 불러올까요?")+`<p class="info">백업 날짜: <b>${esc(String(o.date||"").slice(0,10))}</b><br>백업 파일: ${amount(incoming)}<br>지금 기록: ${amount(S)}<br><br>불러오면 지금 기록이 백업 내용으로 <b>바뀌어요.</b></p><button class="link" data-ok="1"><span>백업으로 바꾸기</span><span>›</span></button><button class="link add" data-x="1"><span>취소</span></button>`}catch(_){toast("네이비도트 백업 파일이 아니에요")}};
+  sel=null;const l=meta("-backup"),on=meta("-token"),x=sExp?Math.ceil((Date.parse(sExp.slice(0,10))-Date.now())/D):999;
+  $("sheet").innerHTML='<div data-panel="set"></div>'+head("동기화와 백업")+`<p class="info">${amount(S)}<br>동기화: <b>${!on?"꺼져 있어요":syncing?"맞추고 있어요…":navigator.onLine===false?"인터넷이 연결되면 맞출게요":sErr?"멈췄어요":ago()}</b>${on&&sErr?`<br><span style="color:var(--red)">${esc(sErr)}</span>`:""}${on&&x<=14?`<br><span style="color:var(--red)">열쇠가 ${Math.max(0,x)}일 뒤에 만료돼요</span>`:""}<br>오프라인: <b>${ready?"준비됐어요":"인터넷에 연결된 상태로 한 번 더 열어 주세요"}</b></p>`+
+  (on?`<button class="link" data-sync="1"><span>지금 맞추기</span><span>›</span></button><div class="addd"><button class="link add" data-tok="1"><span>열쇠 바꾸기</span></button><button class="link add" data-off="1"><span>동기화 끄기</span></button></div>`:`<button class="link" data-tok="1"><span>기기 동기화 켜기</span><span>›</span></button>`)+
+  `<div class="addd"><button class="link add" data-out="1"><span>백업 내보내기</span></button><button class="link add" data-in="1"><span>백업 불러오기</span></button></div><input type="file" id="file" accept=".json,application/json" hidden><p class="info" style="margin:12px 0 0">마지막 백업 파일: ${l?md(ts(l)):"없음"} · 버전 ${VER}</p>`;
+  $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!="navydot")throw 0;incoming=clean(o.data);$("sheet").innerHTML=head("이 백업을 불러올까요?")+`<p class="info">백업 날짜: <b>${esc(String(o.date||"").slice(0,10))}</b><br>백업 파일: ${amount(incoming)}<br>지금 기록: ${amount(S)}<br><br>불러오면 지금 기록이 백업 내용으로 <b>바뀌어요.</b>${meta("-token")?" 동기화된 다른 기기도 같이 바뀌어요.":""}</p><button class="link" data-ok="1"><span>백업으로 바꾸기</span><span>›</span></button><button class="link add" data-x="1"><span>취소</span></button>`}catch(_){toast("네이비도트 백업 파일이 아니에요")}};
   $("shade").hidden=false}
 async function exportFile(){
   const name="navydot-backup-"+today+".json",f=new File([JSON.stringify({app:"navydot",ver:1,date:today,data:S})],name,{type:"application/json"});
   const done=()=>{setMeta("-backup",today);quick();close();toast("백업 파일을 내보냈어요")};
-  if(navigator.canShare&&navigator.canShare({files:[f]})&&/Mobi|Android|iPhone/.test(navigator.userAgent)){try{await navigator.share({files:[f]});done()}catch(e){if(e.name!="AbortError")toast("내보내지 못했어요. 다시 눌러 주세요")}return}
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&(ios||/Android/.test(navigator.userAgent))){try{await navigator.share({files:[f]});done()}catch(e){if(e.name!="AbortError")toast("내보내지 못했어요. 다시 눌러 주세요")}return}
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done()}
 function restore(){const old=S;S=incoming;incoming=null;save();close();curW=clamp(wno(ts(today)),1,57);show("M",tM());toast("백업을 불러왔어요");$("toast").insertAdjacentHTML("beforeend","<button>되돌리기</button>");clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,8000);$("toast").lastChild.onclick=()=>{S=old;save();$("toast").hidden=true;show("M",tM())}}
 function guide(){$("sheet").innerHTML=head("홈 화면에 추가해 주세요")+`<ol class="steps"><li>사파리의 <b>공유</b> 버튼을 눌러요. 안 보이면 <b>⋯</b> 안에 있어요.</li><li><b>홈 화면에 추가</b>를 눌러요.</li><li>생긴 아이콘으로 열어서 써요.</li></ol><p class="info">사파리에서 적은 기록은 홈 화면 앱으로 옮겨지지 않아요. 꼭 아이콘으로 연 뒤에 적어 주세요.</p>`;$("shade").hidden=false}
-document.addEventListener("submit",e=>{e.preventDefault();const v=$("new").value.trim();if(!v)return;(S.items[sel]=S.items[sel]||[]).push({t:v,c:0});save();redraw();sheet();$("new").focus()});
+document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id=="tk"){connect();return}const v=$("new").value.trim();if(!v)return;(S.items[sel]=S.items[sel]||[]).push({id:uid(),t:v,c:0,o:Date.now()});save();redraw();sheet();$("new").focus()});
 document.addEventListener("input",e=>{const a=e.target.dataset,v=e.target.value;if(a.hi)(S.memo[a.hi]=S.memo[a.hi]||{}).h=v;else if(a.mt)(S.memo[a.mt]=S.memo[a.mt]||{}).t=v;else if(a.wt)S.wm[a.wt]=v;else if(a.gk)S.games[a.gi][a.gk]=v;else if(a.nk){const x=S.notes[a.ni];x[a.nk]=v;x.u=Date.now();quick()}else return;if(e.target.tagName=="TEXTAREA")grow(e.target);save()});
 // 첫 장/마지막 장에서 더 밀어도 브라우저 뒤로가기가 되지 않게
 let gx,gy;document.addEventListener("touchstart",e=>{gx=e.touches[0].clientX;gy=e.touches[0].clientY},{passive:true});
@@ -412,7 +537,8 @@ let lw=innerWidth,lh=innerHeight;
 addEventListener("resize",()=>{const f=document.activeElement;if(innerWidth==lw&&f&&/INPUT|TEXTAREA/.test(f.tagName))return;lw=innerWidth;lh=innerHeight;show(mode,pos[mode])});
 if(window.visualViewport){const v=visualViewport,f=()=>{const g=v.scale>1.05?0:Math.max(0,innerHeight-v.height-v.offsetTop);$("shade").style.bottom=g+"px"};v.addEventListener("resize",f);v.addEventListener("scroll",f)}
 show("M",pos.M);
-if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>ready=true)}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.serviceWorker.ready.then(()=>ready=true);if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>{toast("새 버전이 준비됐어요");$("toast").insertAdjacentHTML("beforeend","<button>적용</button>");clearTimeout(tt);$("toast").lastChild.onclick=()=>location.reload()})}
+syncSoon(400);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(ios&&!standalone()&&location.protocol.startsWith("http"))guide();
 </script></body></html>

@@ -1,5 +1,5 @@
 // 네이비도트: 한 번 열면 인터넷 없이도 열리게 저장해 둡니다.
-const CACHE = "navydot-v1";
+const CACHE = "navydot-v2";
 const FILES = ["./", "index.html", "manifest.json", "icon.png"];
 
 self.addEventListener("install", e => {
