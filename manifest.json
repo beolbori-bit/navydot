@@ -1,0 +1,12 @@
+{
+  "name": "네이비도트 다이어리",
+  "short_name": "네이비도트",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f9f8f3",
+  "theme_color": "#f9f8f3",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
